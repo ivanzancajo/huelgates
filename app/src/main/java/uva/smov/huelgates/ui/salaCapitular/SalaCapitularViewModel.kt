@@ -1,5 +1,3 @@
-// Archivo: /app/src/main/java/uva/smov/huelgates/ui/salaCapitular/SalaCapitularViewModel.kt
-
 package uva.smov.huelgates.ui.salaCapitular
 
 import androidx.lifecycle.LiveData
@@ -15,15 +13,12 @@ class SalaCapitularViewModel(private val gameViewModel: GameViewModel) : ViewMod
     val hintText: LiveData<String> = _hintText
 
     /**
-     * Evalúa qué pista mostrar. (La lógica interna no cambia)
+     * Evalúa qué pista mostrar.
      */
     fun checkHints() {
         // 1. Comprobar estado de la Gema Roja (¿La tiene o ya la puso?)
-        // Nota: GEMA_ROJA suele ser el premio final de esta sala, así que si la tiene, la sala está "casi" hecha.
-        // Pero si la lógica es "para conseguir la gema roja necesitas abrir el armario"...
-
         val hasRedGem = gameViewModel.hasItem("GEMA_ROJA")
-        val consumedRedGem = gameViewModel.hasConsumedItem("GEMA_ROJA") // Por si acaso se implementa colocarla
+        val consumedRedGem = gameViewModel.hasConsumedItem("GEMA_ROJA")
         val isRedGemFound = hasRedGem || consumedRedGem
 
         // 2. Comprobar estado de la Llave (¿La tiene o ya la usó?)
@@ -32,20 +27,19 @@ class SalaCapitularViewModel(private val gameViewModel: GameViewModel) : ViewMod
         val isKeyFound = hasKey || consumedKey
 
         // LÓGICA DE PISTAS:
-        // - Si NO ha encontrado la gema roja -> Su objetivo es encontrarla.
-        //   - Si NO ha encontrado la llave -> Probablemente la necesita para abrir algo (ej. silla -> armario).
-        //   - Si YA tiene la llave -> Debe usarla (en el armario derecho).
+        // - Si NO ha encontrado la llave -> Debe buscarla primero.
+        // - Si YA tiene la llave pero NO la gema roja -> Debe centrarse en los armarios.
+        // - Si tiene ambas -> Ha terminado esta sala.
 
         val text = when {
-            // Si ya tiene la gema roja, ha terminado esta sala (o casi).
-            isRedGemFound -> ""
+            // Prioridad 1: La pista de las sillas (llave) no debe desaparecer hasta conseguir la llave.
+            !isKeyFound -> "Mira bien en los asientos de la sala..."
 
-            // Si NO tiene la gema roja:
-            // A) Si tiene la llave (o ya la usó), debe centrarse en los armarios.
-            isKeyFound -> "Revisa bien en los armarios"
+            // Prioridad 2: Si ya tiene la llave, buscar la gema en los armarios.
+            !isRedGemFound -> "Revisa bien en los armarios"
 
-            // B) Si NO tiene la llave, debe buscarla primero.
-            else -> "Mira bien en los asientos de la sala..."
+            // Si tiene ambas cosas, no hay más pistas.
+            else -> ""
         }
 
         _hintText.value = text

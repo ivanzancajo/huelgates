@@ -59,7 +59,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
         // Aplica el cambio a la música en tiempo real
         if (isEnabled) {
-            SoundManager.startMusic(getApplication())
+            SoundManager.resumeMusicIfStarted(getApplication())
         } else {
             SoundManager.pauseMusic()
         }
