@@ -26,14 +26,6 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".ui.narrativa.NarrativaFragment"
-            android:exported="false"
-            android:label="@string/title_activity_narrativa"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.Huelgates.NoActionBar"
-            tools:ignore="LockedOrientationActivity" />
-
     </application>
 
 </manifest>
